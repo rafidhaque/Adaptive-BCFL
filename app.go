@@ -24,13 +24,11 @@ func (app *AdaptiveApp) DeliverTx(req abcitypes.RequestDeliverTx) abcitypes.Resp
 	
 	txData := string(req.Tx)
 
-	// SIMULATE THE LATENCY
+	// SIMULATE VALIDATION COST (The Adaptive Part)
 	if app.CurrentMode == "PESSIMISTIC" {
-		// Print a dot to show we are struggling
-		fmt.Print(".") 
-		// Sleep 300ms per transaction. 
-        // If we get 20 txs in a block, that is 6 seconds of lag!
-        time.Sleep(300 * time.Millisecond) 
+		fmt.Print(".")
+		// CHANGED: 300ms -> 20ms
+		time.Sleep(20 * time.Millisecond) 
 	}
 
 	// Check for mode switch commands

@@ -22,8 +22,8 @@ def spam_worker(worker_id):
         except:
             pass
 
-print("Starting SUPER-FIREHOSE (20 threads)...")
-# Increase threads to 20 to really hammer it
-for i in range(20):
+print("Starting FIREHOSE mode (2 threads)...")
+# CHANGED: 20 -> 2
+for i in range(2):
     t = threading.Thread(target=spam_worker, args=(i,))
     t.start()
