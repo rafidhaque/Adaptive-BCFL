@@ -1,29 +1,29 @@
 import requests
 import threading
-import json
-import random
 import time
+import os
 
-# Note: Port 26657 is where we send TXs. 
-# Port 26658 is where Go talks to CometBFT internally.
-url = "http://localhost:26657/broadcast_tx_commit"
+url = "http://localhost:26657/broadcast_tx_async"
 
 def spam_worker(worker_id):
+    # Use a Session to reuse TCP connections (Much faster)
+    s = requests.Session()
+    
     count = 0
     while True:
-        # Just random noise
-        tx_hex = f"worker_{worker_id}_{random.randint(0, 999999)}".encode('utf-8').hex()
+        # Create a dummy payload
+        tx_hex = f"w{worker_id}-{time.time_ns()}".encode('utf-8').hex()
         try:
-            # We use "0x" prefix for hex
-            requests.get(f"{url}?tx=0x{tx_hex}")
+            s.get(f"{url}?tx=0x{tx_hex}")
             count += 1
-            if count % 10 == 0:
-                print(f"Thread {worker_id} sent {count} txs")
-        except Exception as e:
-            print(f"Error: {e}")
-            time.sleep(1)
+            if count % 200 == 0:
+                # Print less often to save CPU for spamming
+                print(f"Worker {worker_id}: {count} sent")
+        except:
+            pass
 
-print("Starting 5 threads...")
-for i in range(5):
+print("Starting SUPER-FIREHOSE (20 threads)...")
+# Increase threads to 20 to really hammer it
+for i in range(20):
     t = threading.Thread(target=spam_worker, args=(i,))
     t.start()

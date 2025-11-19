@@ -22,20 +22,24 @@ func NewAdaptiveApp() *AdaptiveApp {
 // 3. This runs for every transaction!
 func (app *AdaptiveApp) DeliverTx(req abcitypes.RequestDeliverTx) abcitypes.ResponseDeliverTx {
 	
-	// SIMULATE THE LATENCY HERE (For your Experiment)
+	txData := string(req.Tx)
+
+	// SIMULATE THE LATENCY
 	if app.CurrentMode == "PESSIMISTIC" {
-		// Simulate heavy ZKP math
-		time.Sleep(200 * time.Millisecond) 
+		// Print a dot to show we are struggling
+		fmt.Print(".") 
+		// Sleep 300ms per transaction. 
+        // If we get 20 txs in a block, that is 6 seconds of lag!
+        time.Sleep(300 * time.Millisecond) 
 	}
 
-	// If the transaction data is "switch_to_pessimistic", change mode
-	txData := string(req.Tx)
+	// Check for mode switch commands
 	if txData == "switch_to_pessimistic" {
 		app.CurrentMode = "PESSIMISTIC"
-		fmt.Println("!!! MODE SWITCHED TO PESSIMISTIC !!!")
+		fmt.Println("\n!!! MODE SWITCHED TO PESSIMISTIC (ZKP ENABLED) !!!")
 	} else if txData == "switch_to_optimistic" {
 		app.CurrentMode = "OPTIMISTIC"
-		fmt.Println("!!! MODE SWITCHED TO OPTIMISTIC !!!")
+		fmt.Println("\n!!! MODE SWITCHED TO OPTIMISTIC (FAST) !!!")
 	}
 
 	return abcitypes.ResponseDeliverTx{Code: 0}
